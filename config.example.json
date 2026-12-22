@@ -1,0 +1,15 @@
+{
+  "port": 8765,
+  "lat": 35.2079,
+  "lon": 105.2506,
+  "timezone": "Asia/Shanghai",
+  "stale_seconds": 120,
+  "weather_cache_seconds": 600,
+  "bemfa_uid": "REPLACE_WITH_YOUR_BEMFA_UID",
+  "bemfa_topic": "bathroom004",
+  "bemfa_type": 1,
+  "bemfa_cache_seconds": 60,
+  "bemfa_agent_topic": "",
+  "bemfa_agent_publish_seconds": 2,
+  "agent_slots": []
+}
