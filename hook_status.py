@@ -5,8 +5,8 @@
 由 stdin 接收 hook JSON，按事件写 agent_status.json：
   UserPromptSubmit -> working（附带用户指令摘要）
   PreToolUse / PostToolUse -> 仅刷新心跳（保持 working）
-  Stop              -> idle
-  SessionEnd        -> offline
+  Stop              -> idle（3 秒后）
+  SessionEnd        -> idle
 始终输出 {"continue": true}，不干扰会话。
 """
 import json
@@ -103,11 +103,15 @@ def main():
         append_log("idle", "完成响应")
 
     elif event == "SessionStart":
-        save({"state": "idle", "detail": "等待指令", "ts": now, "explicit": False,
+        # idle_after=now 使 derive_agent 立即判为空闲，避免新鲜心跳被误判为工作中
+        save({"state": "idle", "detail": "等待指令", "ts": now, "idle_after": now,
+              "explicit": False,
               "ts_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())})
 
     elif event == "SessionEnd":
-        save({"state": "offline", "detail": "会话已结束", "ts": now, "explicit": True,
+        # 会话结束 = 空闲而非离线：心跳继续，PC 在线状态仍可判断
+        save({"state": "idle", "detail": "等待指令", "ts": now, "idle_after": now,
+              "explicit": False,
               "ts_iso": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())})
 
     print(json.dumps({"continue": True}))
